@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>NovaInvesting — Harga Dolar, Kripto & Emas Real-time</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='4' y1='0' x2='36' y2='40' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%230b1a4a'/%3E%3Cstop offset='1' stop-color='%231747d6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1' y='1' width='38' height='38' rx='11' fill='url(%23a)'/%3E%3Cpath d='M8 28l7-8 6 5 11-13' stroke='%234ade80' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='32' cy='12' r='3' fill='%2322d3ee'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f3f5f9;--panel:#fff;--panel2:#f0f3f8;--line:#dde3ee;--text:#1a2233;--muted:#667290;--up:#0fa968;--down:#e5384f;--accent:#2563eb;--accent2:#06b6d4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.4;
+  background-image:radial-gradient(900px 500px at 85% -10%,rgba(37,99,235,.07),transparent 60%),radial-gradient(700px 400px at -10% 110%,rgba(14,165,233,.06),transparent 60%);background-attachment:fixed}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input,select{font:inherit;color:inherit}
+.up{color:var(--up)}.down{color:var(--down)}.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+/* header */
+.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 6px 20px -16px rgba(20,30,60,.3)}
+.top .in{max-width:1180px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;min-width:0}
+.logo svg{width:34px;height:34px;filter:drop-shadow(0 6px 14px rgba(23,71,214,.35));flex:none}
+.wm{font-size:20px;font-weight:800;letter-spacing:-.6px}
+.wm em{font-style:normal;background:linear-gradient(90deg,#1747d6,#06b6d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.spacer{flex:1}
+.clock{text-align:right;line-height:1.15}
+.clock b{display:block;font-size:20px;font-weight:800;letter-spacing:.3px}
+.clock small{color:var(--muted);font-size:11.5px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:700}
+.dot{width:8px;height:8px;border-radius:50%;background:#aab3c7}
+.pill.live .dot{background:var(--up);box-shadow:0 0 0 0 rgba(15,169,104,.6);animation:pulse 1.6s infinite}
+.pill.slow .dot{background:#f59e0b}
+.pill.off .dot{background:var(--down)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(15,169,104,.55)}70%{box-shadow:0 0 0 8px rgba(15,169,104,0)}100%{box-shadow:0 0 0 0 rgba(15,169,104,0)}}
+.lnk{font-size:12px;font-weight:700;color:var(--accent);border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 11px;text-decoration:none}
+/* layout */
+.wrap{max-width:1180px;margin:0 auto;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px}
+@media (max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 28px -20px rgba(16,24,40,.2)}
+h2{margin:0;font-size:12px;letter-spacing:1.1px;text-transform:uppercase;color:#8a95b0;font-weight:800}
+/* hero */
+.hero{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;grid-column:1/-1}
+@media (max-width:900px){.hero{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.h{padding:12px 14px;cursor:pointer;transition:.15s;position:relative;overflow:hidden}
+.h:hover{transform:translateY(-1px);border-color:#c9d6f2}
+.h .n{font-size:12px;font-weight:800;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.h .p{font-size:24px;font-weight:800;letter-spacing:-.5px;margin:3px 0 1px;white-space:nowrap}
+.h .c{font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center}
+.h canvas{width:100%;height:38px;display:block;margin-top:6px}
+.flash-up{animation:fu .7s}.flash-down{animation:fd .7s}
+@keyframes fu{0%{background:rgba(15,169,104,.22)}100%{background:transparent}}
+@keyframes fd{0%{background:rgba(229,56,79,.22)}100%{background:transparent}}
+/* table */
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px 8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:12.5px;font-weight:700;color:var(--muted)}
+.tabs button.on{background:rgba(37,99,235,.1);border-color:var(--accent);color:var(--accent)}
+.search{border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;background:#fff;outline:none;width:170px;max-width:100%}
+.search:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.thead,.row{display:grid;grid-template-columns:30px minmax(0,1.6fr) minmax(0,1.1fr) minmax(0,.9fr) minmax(0,.8fr) 84px 76px;gap:8px;align-items:center;padding:0 14px}
+.thead{font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#8a95b0;padding-top:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.thead>*:nth-child(n+3){text-align:right}
+.row{padding-top:10px;padding-bottom:10px;border-bottom:1px solid #eef1f7;cursor:pointer;transition:background .15s}
+.row:hover{background:#f8faff}
+.row .st{color:#c4cbdb;font-size:18px;line-height:1}
+.row .st.on{color:#f5b301}
+.row .nm b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .nm small{color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.row .pr{text-align:right;font-weight:800;font-size:14px;white-space:nowrap;border-radius:6px}
+.row .ch,.row .cp{text-align:right;font-weight:700;font-size:12.5px;white-space:nowrap}
+.row .tm{text-align:right;font-size:11px;color:var(--muted)}
+.row canvas{width:76px;height:26px;display:block}
+.badge{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.4px;padding:1px 6px;border-radius:5px;margin-left:5px;vertical-align:1px}
+.badge.live{background:rgba(15,169,104,.14);color:var(--up)}
+.badge.dly{background:rgba(245,158,11,.16);color:#a56500}
+.empty{padding:34px 14px;text-align:center;color:var(--muted)}
+@media (max-width:640px){
+  .thead,.row{grid-template-columns:26px minmax(0,1.4fr) minmax(0,1fr) 78px;gap:6px}
+  .thead>*:nth-child(4),.thead>*:nth-child(6),.thead>*:nth-child(7),.row .ch,.row .tm,.row canvas{display:none}
+  .row .cp{background:rgba(0,0,0,.04);border-radius:8px;padding:5px 6px}
+  .row .cp.up{background:rgba(15,169,104,.12)}.row .cp.down{background:rgba(229,56,79,.12)}
+  .tools{padding:10px 10px 6px}
+}
+/* side */
+.side{display:flex;flex-direction:column;gap:14px}
+.box{padding:14px}
+.clk{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #eef1f7}
+.clk:last-child{border-bottom:0}
+.clk b{font-size:13px}.clk small{display:block;color:var(--muted);font-size:11px}
+.clk .t{font-weight:800;font-size:15px;text-align:right}
+.mk{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:99px;margin-left:4px}
+.mk.o{background:rgba(15,169,104,.14);color:var(--up)}.mk.c{background:rgba(102,114,144,.14);color:var(--muted)}
+.conv{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.conv .r{display:flex;gap:8px}
+.conv input,.conv select{border:1px solid var(--line);border-radius:11px;padding:9px 10px;background:#fff;outline:none;min-width:0}
+.conv input{flex:1;font-weight:700}
+.conv input:focus,.conv select:focus{border-color:var(--accent)}
+.conv .res{background:var(--panel2);border-radius:12px;padding:10px 12px;font-weight:800;font-size:16px;text-align:center;word-break:break-all}
+.swap{align-self:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:15px}
+/* modal */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:12px}
+.modal[hidden]{display:none}
+.mcard{width:min(760px,100%);max-height:calc(100dvh - 24px);overflow:auto;background:#fff;border-radius:20px;padding:16px;box-shadow:0 30px 80px -20px rgba(20,30,60,.4)}
+.mh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.mh b{font-size:20px;font-weight:800;letter-spacing:-.3px}
+.mh small{display:block;color:var(--muted)}
+.x{width:34px;height:34px;border-radius:10px;background:var(--panel2);color:var(--muted)}
+.bigp{font-size:34px;font-weight:800;letter-spacing:-1px;margin-top:6px}
+.bigc{font-size:15px;font-weight:800}
+.rng{display:flex;gap:6px;margin:10px 0 4px}
+.rng button{padding:6px 12px;border-radius:99px;border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--muted)}
+.rng button.on{border-color:var(--accent);background:rgba(37,99,235,.1);color:var(--accent)}
+#bigc{width:100%;height:260px;display:block;touch-action:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.stats div{background:var(--panel2);border-radius:12px;padding:8px 10px}
+.stats small{display:block;color:var(--muted);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.stats b{font-size:14px}
+.foot{max-width:1180px;margin:0 auto;padding:6px 14px 40px;color:var(--muted);font-size:11.5px;line-height:1.6}
+.foot .src{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.foot .src span{background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-weight:700}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="logo">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="g1" x1="4" y1="0" x2="36" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#0b1a4a"/><stop offset="1" stop-color="#1747d6"/></linearGradient></defs><rect x="1" y="1" width="38" height="38" rx="11" fill="url(#g1)"/><path d="M8 28l7-8 6 5 11-13" stroke="#4ade80" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="32" cy="12" r="3" fill="#22d3ee"/></svg>
+    <span class="wm">Nova<em>Investing</em></span>
+  </div>
+  <div class="spacer"></div>
+  <span class="pill off" id="status"><i class="dot"></i><span id="statusTx">Menghubungkan…</span></span>
+  <a class="lnk" href="index.html">NovaTrade →</a>
+  <div class="clock"><b class="num" id="clkT">--:--:--</b><small id="clkD">…</small></div>
+</div></header>
+
+<div class="wrap">
+  <section class="hero" id="hero"></section>
+
+  <main class="card" style="overflow:hidden">
+    <div class="tools">
+      <div class="tabs" id="tabs"></div>
+      <input class="search" id="q" type="search" placeholder="Cari: USD, BTC, emas…" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="thead"><span></span><span>Instrumen</span><span>Harga</span><span>Perubahan</span><span>%</span><span></span><span>Update</span></div>
+    <div id="list"></div>
+  </main>
+
+  <aside class="side">
+    <section class="card box">
+      <h2>Jam Pasar Dunia</h2>
+      <div id="clocks"></div>
+    </section>
+    <section class="card box">
+      <h2>Konverter Mata Uang</h2>
+      <div class="conv">
+        <div class="r"><input id="cvAmt" inputmode="decimal" value="100"><select id="cvFrom"></select></div>
+        <button class="swap" id="cvSwap" type="button" aria-label="Tukar">⇅</button>
+        <div class="r"><div class="res" id="cvRes" style="flex:1">–</div><select id="cvTo"></select></div>
+      </div>
+    </section>
+  </aside>
+</div>
+
+<div class="foot">
+  <div class="src" id="srcs"></div>
+  Data bersifat indikatif dan bukan nasihat investasi. Jam pasar tidak memperhitungkan hari libur bursa.
+  Harga kripto &amp; emas (PAXG) dari Binance (real-time). Kurs EUR/GBP/AUD ≈ via pasangan USDT. USD/IDR ≈ via USDT (CoinGecko, ±1 menit).
+  Kurs lain: referensi harian ECB / open.er-api. Kunci Twelve Data (opsional) membuat kurs mata uang hampir real-time.
+</div>
+
+<div class="modal" id="modal" hidden><div class="mcard" id="mcard">
+  <div class="mh"><div><b id="mN">–</b><small id="mS"></small></div><button class="x" id="mX" aria-label="Tutup">✕</button></div>
+  <div class="bigp num" id="mP">–</div><div class="bigc num" id="mC">–</div>
+  <div class="rng" id="mR"></div>
+  <canvas id="bigc"></canvas>
+  <div class="stats" id="mStats"></div>
+</div></div>
+<script>
+// ===== Opsional: kunci Twelve Data (gratis di twelvedata.com) untuk kurs mata uang hampir real-time (±1 menit) =====
+const TWELVE_KEY = '';
+
+const $ = s => document.querySelector(s);
+const nfC = {};
+const nf = dec => nfC[dec] || (nfC[dec] = new Intl.NumberFormat('id-ID', {minimumFractionDigits:dec, maximumFractionDigits:dec}));
+const pad = n => String(n).padStart(2, '0');
+const hms = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); };
+
+/* ---------- Daftar instrumen ---------- */
+const CUR_NAME = {USD:'Dolar AS',EUR:'Euro',GBP:'Poundsterling',SGD:'Dolar Singapura',MYR:'Ringgit Malaysia',AUD:'Dolar Australia',JPY:'Yen Jepang',CNY:'Yuan China',SAR:'Riyal Saudi',NZD:'Dolar Selandia Baru',CAD:'Dolar Kanada',CHF:'Franc Swiss',THB:'Baht Thailand',INR:'Rupee India',KRW:'Won Korea',HKD:'Dolar Hong Kong',IDR:'Rupiah'};
+const INSTR = [];
+for(const c of ['USD','EUR','GBP','SGD','MYR','AUD','JPY','CNY','SAR'])
+  INSTR.push({id:c+'IDR', type:'fx', grp:'idr', base:c, quote:'IDR', name:c+'/IDR', sub:CUR_NAME[c]+' / Rupiah', dec:2});
+for(const [b,q,dec] of [['EUR','USD',5],['GBP','USD',5],['USD','JPY',3],['AUD','USD',5],['NZD','USD',5],['USD','CAD',5],['USD','CHF',5],['USD','SGD',5],['USD','MYR',4],['USD','CNY',4],['USD','THB',3],['USD','INR',3],['USD','KRW',2],['USD','HKD',4]])
+  INSTR.push({id:b+q, type:'fx', grp:'fx', base:b, quote:q, name:b+'/'+q, sub:CUR_NAME[b]+' / '+CUR_NAME[q], dec});
+for(const [c,n] of [['BTC','Bitcoin'],['ETH','Ethereum'],['BNB','BNB'],['SOL','Solana'],['XRP','XRP'],['DOGE','Dogecoin'],['ADA','Cardano'],['TRX','TRON'],['AVAX','Avalanche'],['LINK','Chainlink'],['LTC','Litecoin'],['DOT','Polkadot']])
+  INSTR.push({id:c+'USD', type:'crypto', grp:'crypto', name:c+'/USD', sub:n, dec:'auto', bn:c+'USDT'});
+INSTR.push({id:'XAUUSD', type:'metal', grp:'metal', name:'XAU/USD', sub:'Emas · via PAXG (per troy ons)', dec:2, bn:'PAXGUSDT'});
+const HERO = ['USDIDR','EURUSD','BTCUSD','XAUUSD'];
+
+const D = {};
+for(const i of INSTR) D[i.id] = Object.assign({price:null, prev:null, high:null, low:null, ts:0, src:'', series:{}, lastSample:0, flash:''}, i);
+const R = {now:null, prev:null, ts:0, liveU:{}, liveOpenU:{}};   // R.now/prev = unit mata uang per 1 USD
+const ST = {bn:'', cg:'', fx:'', td:TWELVE_KEY ? '' : 'off', lastMsg:0};
+const dirty = new Set();
+let favs = []; try{ favs = JSON.parse(localStorage.getItem('novainv_favs') || '[]'); }catch(e){}
+
+const decOf = d => { if(d.dec !== 'auto') return d.dec; const p = d.price || 0; return p >= 1000 ? 2 : p >= 1 ? 4 : p >= 0.1 ? 5 : 6; };
+const fresh = L => !!(L && Date.now() - L.ts < 300000);
+
+/* ---------- Kurs: unit per USD (live bila segar, kalau tidak harian) ---------- */
+function unit(cur){
+  if(cur === 'USD') return 1;
+  const L = R.liveU[cur]; if(fresh(L)) return L.v;
+  return R.now && R.now[cur] ? R.now[cur] : null;
+}
+function unitPrev(cur){
+  if(cur === 'USD') return 1;
+  const L = R.liveOpenU[cur]; if(fresh(L)) return L.v;
+  return R.prev && R.prev[cur] ? R.prev[cur] : null;
+}
+function setPrice(d, price, o){
+  if(!isFinite(price) || price <= 0) return;
+  const old = d.price;
+  d.price = price;
+  if(o.prev != null && isFinite(o.prev) && o.prev > 0) d.prev = o.prev;
+  if(o.high != null) d.high = o.high;
+  if(o.low != null) d.low = o.low;
+  d.ts = o.ts || Date.now(); d.src = o.live ? 'live' : (o.cache ? 'cache' : 'daily');
+  if(old != null && price !== old) d.flash = price > old ? 'up' : 'down';
+  if(Date.now() - d.lastSample >= 4000){
+    d.lastSample = Date.now();
+    const s = d.series.sess || (d.series.sess = []); s.push({t:Date.now(), p:price}); if(s.length > 400) s.shift();
+  }
+  dirty.add(d.id);
+}
+function recomputeFx(){
+  for(const d of Object.values(D)){
+    if(d.type !== 'fx') continue;
+    const uq = unit(d.quote), ub = unit(d.base); if(!uq || !ub) continue;
+    const pq = unitPrev(d.quote), pb = unitPrev(d.base);
+    const legs = [d.base, d.quote].filter(c => c !== 'USD');
+    const live = legs.length > 0 && legs.every(c => fresh(R.liveU[c]));
+    const ts = live ? Math.min(...legs.map(c => R.liveU[c].ts)) : (R.ts || Date.now());
+    setPrice(d, uq / ub, {prev:(pq && pb) ? pq / pb : null, live, ts});
+  }
+}
+
+/* ---------- Binance (kripto, emas, EUR/GBP/AUD) ---------- */
+const BNMAP = {};
+for(const i of INSTR) if(i.bn) BNMAP[i.bn] = {id:i.id};
+BNMAP.EURUSDT = {fx:'EUR'}; BNMAP.GBPUSDT = {fx:'GBP'}; BNMAP.AUDUSDT = {fx:'AUD'};
+function onBn(d){
+  if(!d || !d.s) return;
+  const a = BNMAP[d.s]; if(!a) return;
+  const p = +(d.c || d.lastPrice), o = +(d.o || d.openPrice), h = +(d.h || d.highPrice), l = +(d.l || d.lowPrice), ts = +(d.E || d.closeTime) || Date.now();
+  if(!(p > 0)) return;
+  ST.lastMsg = Date.now();
+  if(a.fx){ R.liveU[a.fx] = {v:1/p, ts:Date.now()}; if(o > 0) R.liveOpenU[a.fx] = {v:1/o, ts:Date.now()}; recomputeFx(); }
+  else setPrice(D[a.id], p, {prev:o, high:h, low:l, live:true, ts});
+}
+let bnTimer = null, bnRetry = 0, bnHost = 0, bnWs = null;
+const BN_WS = ['wss://stream.binance.com:9443', 'wss://data-stream.binance.vision'];
+const BN_REST = ['https://api.binance.com', 'https://data-api.binance.vision'];
+function connectBn(){
+  clearTimeout(bnTimer);
+  const streams = Object.keys(BNMAP).map(s => s.toLowerCase() + '@miniTicker').join('/');
+  try{ bnWs = new WebSocket(BN_WS[bnHost % BN_WS.length] + '/stream?streams=' + streams); }catch(e){ return schedBn(); }
+  bnWs.onopen = () => { bnRetry = 0; ST.bn = 'ok'; };
+  bnWs.onmessage = e => { try{ const m = JSON.parse(e.data); onBn(m.data || m); }catch(_){} };
+  bnWs.onclose = () => { ST.bn = 'err'; bnHost++; schedBn(); };
+  bnWs.onerror = () => { try{ bnWs.close(); }catch(_){} };
+}
+function schedBn(){ clearTimeout(bnTimer); bnTimer = setTimeout(connectBn, Math.min(15000, 1000 * Math.pow(2, bnRetry++))); }
+async function fj(url, ms){
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms || 9000);
+  try{ const r = await fetch(url, {signal:c.signal}); if(!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+  finally{ clearTimeout(t); }
+}
+async function bnRest(path){
+  let err; for(const h of BN_REST){ try{ return await fj(h + path); }catch(e){ err = e; } }
+  throw err;
+}
+// cadangan bila WebSocket terblokir: ambil ticker lewat REST tiap 5 detik
+async function pollBnRest(){
+  if(bnWs && bnWs.readyState === 1 && Date.now() - ST.lastMsg < 20000) return;
+  try{
+    const syms = INSTR.filter(i => i.bn).map(i => i.bn);
+    const arr = await bnRest('/api/v3/ticker/24hr?symbols=' + encodeURIComponent(JSON.stringify(syms)));
+    for(const t of arr) onBn({s:t.symbol, c:t.lastPrice, o:t.openPrice, h:t.highPrice, l:t.lowPrice, E:Date.now()});
+    ST.bn = 'rest';
+  }catch(e){ if(ST.bn !== 'ok') ST.bn = 'err'; }
+}
+async function backfillKlines(){
+  for(const i of INSTR.filter(x => x.bn)){
+    try{
+      const k = await bnRest('/api/v3/klines?symbol=' + i.bn + '&interval=15m&limit=96');
+      D[i.id].series['24j'] = k.map(x => ({t:x[0], p:+x[4]}));
+      dirty.add(i.id);
+    }catch(e){}
+  }
+}
+
+/* ---------- Kurs harian (open.er-api / ECB) ---------- */
+async function fetchRates(){
+  try{
+    let rates = null, ts = Date.now();
+    try{
+      const j = await fj('https://open.er-api.com/v6/latest/USD');
+      if(j.result === 'success'){ rates = j.rates; ts = (j.time_last_update_unix || 0) * 1000 || ts; }
+    }catch(e){}
+    if(!rates){
+      const j = await fj('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json');
+      rates = {}; for(const k in j.usd) rates[k.toUpperCase()] = j.usd[k];
+    }
+    R.now = rates; R.ts = ts;
+    await fetchSeries(ts);
+    ST.fx = 'ok'; saveCache(); recomputeFx();
+  }catch(e){ ST.fx = 'err'; }
+}
+async function fetchSeries(nowTs){
+  const to = new Date(), from = new Date(Date.now() - 48*864e5), f = d => d.toISOString().slice(0,10);
+  const syms = 'IDR,EUR,GBP,JPY,SGD,MYR,AUD,CNY,NZD,CAD,CHF,THB,INR,KRW,HKD';
+  let j = null;
+  for(const u of [`https://api.frankfurter.dev/v1/${f(from)}..${f(to)}?base=USD&symbols=${syms}`, `https://api.frankfurter.app/${f(from)}..${f(to)}?from=USD&to=${syms}`]){
+    try{ j = await fj(u); if(j && j.rates) break; }catch(e){ j = null; }
+  }
+  if(!j || !j.rates) return;
+  const dates = Object.keys(j.rates).sort(), last = dates[dates.length - 1];
+  const erDate = new Date(nowTs).toISOString().slice(0,10);
+  const prevDate = erDate > last ? last : dates[dates.length - 2];
+  const prev = Object.assign({USD:1}, j.rates[prevDate] || {});
+  R.prev = Object.assign({}, R.prev || {}, prev);
+  for(const d of Object.values(D)){
+    if(d.type !== 'fx') continue;
+    const pts = [];
+    for(const dt of dates){
+      const r = Object.assign({USD:1}, j.rates[dt]);
+      if(r[d.base] && r[d.quote]) pts.push({t:Date.parse(dt), p:r[d.quote] / r[d.base]});
+    }
+    if(pts.length > 2) d.series['30h'] = pts;
+  }
+  // cadangan perubahan harian untuk mata uang di luar ECB (mis. SAR) dari simpanan lokal
+  try{
+    const snaps = JSON.parse(localStorage.getItem('novainv_snaps') || '{}'), today = erDate;
+    const olds = Object.keys(snaps).filter(k => k < today).sort();
+    if(olds.length){ const o = snaps[olds[olds.length - 1]]; for(const c in o) if(!R.prev[c]) R.prev[c] = o[c]; }
+    snaps[today] = R.now; const ks = Object.keys(snaps).sort(); while(ks.length > 5) delete snaps[ks.shift()];
+    localStorage.setItem('novainv_snaps', JSON.stringify(snaps));
+  }catch(e){}
+}
+
+/* ---------- USD/IDR hampir live via USDT (CoinGecko) ---------- */
+async function fetchCG(){
+  try{
+    const j = await fj('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=idr');
+    const v = j && j.tether && j.tether.idr; if(!(v > 0)) throw new Error('x');
+    R.liveU.IDR = {v, ts:Date.now()}; ST.lastMsg = Date.now(); ST.cg = 'ok'; recomputeFx();
+  }catch(e){ ST.cg = 'err'; }
+}
+
+/* ---------- Twelve Data (opsional) ---------- */
+const TD_SYMS = ['USD/IDR','EUR/USD','GBP/USD','AUD/USD','USD/JPY','USD/SGD','USD/MYR','USD/CNY'];
+async function fetchTD(){
+  if(!TWELVE_KEY) return;
+  try{
+    const j = await fj('https://api.twelvedata.com/quote?symbol=' + encodeURIComponent(TD_SYMS.join(',')) + '&apikey=' + TWELVE_KEY);
+    let got = 0;
+    for(const sym of TD_SYMS){
+      const q = j[sym]; if(!q || q.status === 'error' || !(+q.close > 0)) continue;
+      const [b, qc] = sym.split('/'), p = +q.close, pc = +q.previous_close, now = Date.now();
+      if(b === 'USD'){ R.liveU[qc] = {v:p, ts:now}; if(pc > 0) R.liveOpenU[qc] = {v:pc, ts:now}; }
+      else { R.liveU[b] = {v:1/p, ts:now}; if(pc > 0) R.liveOpenU[b] = {v:1/pc, ts:now}; }
+      got++;
+    }
+    if(got){ ST.td = 'ok'; ST.lastMsg = Date.now(); recomputeFx(); } else ST.td = 'err';
+  }catch(e){ ST.td = 'err'; }
+}
+
+/* ---------- Cache lokal (supaya tidak kosong saat offline) ---------- */
+function saveCache(){
+  try{
+    const prices = {}; for(const d of Object.values(D)) if(d.price) prices[d.id] = {p:d.price, v:d.prev};
+    localStorage.setItem('novainv_cache', JSON.stringify({at:Date.now(), now:R.now, prev:R.prev, ts:R.ts, prices}));
+  }catch(e){}
+}
+function restoreCache(){
+  try{
+    const c = JSON.parse(localStorage.getItem('novainv_cache') || 'null'); if(!c) return;
+    R.now = c.now; R.prev = c.prev; R.ts = c.ts || c.at;
+    recomputeFx();
+    for(const id in (c.prices || {})){ const d = D[id], x = c.prices[id]; if(d && d.type !== 'fx' && !d.price) setPrice(d, x.p, {prev:x.v, cache:true, ts:c.at}); }
+  }catch(e){}
+}
+setInterval(() => { if(Object.values(D).some(d => d.price)) saveCache(); }, 30000);
+
+/* ---------- Tampilan ---------- */
+const fmtPrice = d => nf(decOf(d)).format(d.price);
+function chgOf(d){
+  if(d.price == null || d.prev == null) return null;
+  const c = d.price - d.prev; return {c, p:c / d.prev * 100};
+}
+const sign = x => x > 0 ? '+' : x < 0 ? '−' : '';
+const cls = x => x > 0 ? 'up' : x < 0 ? 'down' : 'muted';
+function seriesFor(d){
+  const base = d.series['24j'] || d.series['30h'] || d.series.sess || [];
+  const arr = base.map(x => x.p);
+  if(d.price != null){ if(arr.length) arr[arr.length - 1] = d.price; else arr.push(d.price); }
+  return arr;
+}
+function drawSpark(cv, arr, color){
+  if(!cv || arr.length < 2) return;
+  const w = cv.clientWidth, h = cv.clientHeight; if(!w || !h) return;
+  const dpr = window.devicePixelRatio || 1;
+  if(cv.width !== Math.round(w*dpr)){ cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,w,h);
+  let lo = Math.min(...arr), hi = Math.max(...arr); if(hi === lo){ hi += 1; lo -= 1; }
+  const X = i => i / (arr.length - 1) * (w - 2) + 1, Y = v => h - 3 - (v - lo) / (hi - lo) * (h - 6);
+  c.beginPath(); arr.forEach((v,i) => i ? c.lineTo(X(i), Y(v)) : c.moveTo(X(i), Y(v)));
+  c.strokeStyle = color; c.lineWidth = 1.6; c.lineJoin = 'round'; c.stroke();
+  c.lineTo(X(arr.length-1), h); c.lineTo(X(0), h); c.closePath();
+  const g = c.createLinearGradient(0,0,0,h); g.addColorStop(0, color + '33'); g.addColorStop(1, color + '00'); c.fillStyle = g; c.fill();
+}
+const COLOR = {up:'#0fa968', down:'#e5384f', muted:'#8a95b0'};
+function flash(el, f){ if(!f) return; el.classList.remove('flash-up','flash-down'); void el.offsetWidth; el.classList.add('flash-' + f); }
+
+/* hero */
+function buildHero(){
+  const box = $('#hero'); box.innerHTML = '';
+  for(const id of HERO){
+    const d = D[id], el = document.createElement('div'); el.className = 'card h'; el.dataset.id = id;
+    el.innerHTML = '<div class="n"><span></span><span class="bd"></span></div><div class="p num">–</div><div class="c num">–</div><canvas></canvas>';
+    el.querySelector('.n span').textContent = d.name + ' · ' + d.sub.split(' / ')[0].replace(' · via PAXG (per troy ons)', '');
+    el.addEventListener('click', () => openModal(id));
+    box.appendChild(el);
+  }
+}
+function updateHero(){
+  document.querySelectorAll('#hero .h').forEach(el => {
+    const d = D[el.dataset.id]; if(d.price == null) return;
+    const ch = chgOf(d), k = ch ? cls(ch.c) : 'muted';
+    const p = el.querySelector('.p'); p.textContent = fmtPrice(d); if(d.flash){ flash(el, d.flash); }
+    el.querySelector('.c').innerHTML = ch ? '<span class="' + k + '">' + (ch.c > 0 ? '▲' : ch.c < 0 ? '▼' : '■') + ' ' + sign(ch.c) + nf(decOf(d)).format(Math.abs(ch.c)) + ' (' + sign(ch.p) + nf(2).format(Math.abs(ch.p)) + '%)</span>' : '<span class="muted">–</span>';
+    el.querySelector('.bd').innerHTML = d.src === 'live' ? '<span class="badge live">LIVE</span>' : d.src === 'daily' ? '<span class="badge dly">HARIAN</span>' : '';
+    drawSpark(el.querySelector('canvas'), seriesFor(d), COLOR[k]);
+  });
+}
+
+/* tabel */
+const TABS = [['idr','Rupiah'],['fx','Mata Uang'],['crypto','Kripto'],['metal','Emas'],['fav','⭐ Favorit'],['all','Semua']];
+let tab = 'idr', query = '';
+function buildTabs(){
+  const box = $('#tabs'); box.innerHTML = '';
+  for(const [id,label] of TABS){
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.dataset.id = id; if(id === tab) b.className = 'on';
+    b.addEventListener('click', () => { tab = id; buildTabs(); buildList(); });
+    box.appendChild(b);
+  }
+}
+function visibleList(){
+  const q = query.trim().toLowerCase();
+  return INSTR.filter(i => (tab === 'all' || (tab === 'fav' ? favs.includes(i.id) : i.grp === tab)) && (!q || (i.name + ' ' + i.sub).toLowerCase().includes(q)));
+}
+function buildList(){
+  const box = $('#list'); box.innerHTML = '';
+  const list = visibleList();
+  if(!list.length){ box.innerHTML = '<div class="empty">' + (tab === 'fav' ? 'Belum ada favorit. Ketuk ★ pada instrumen.' : 'Tidak ada hasil.') + '</div>'; return; }
+  for(const i of list){
+    const row = document.createElement('div'); row.className = 'row'; row.dataset.id = i.id;
+    row.innerHTML = '<button class="st" type="button" aria-label="Favorit">★</button><div class="nm"><b></b><small></small></div><div class="pr num">–</div><div class="ch num">–</div><div class="cp num">–</div><canvas></canvas><div class="tm num">–</div>';
+    row.querySelector('b').textContent = i.name; row.querySelector('small').textContent = i.sub;
+    const st = row.querySelector('.st'); if(favs.includes(i.id)) st.classList.add('on');
+    st.addEventListener('click', e => { e.stopPropagation(); const k = favs.indexOf(i.id); if(k >= 0) favs.splice(k,1); else favs.push(i.id); try{ localStorage.setItem('novainv_favs', JSON.stringify(favs)); }catch(_){} st.classList.toggle('on'); if(tab === 'fav') buildList(); });
+    row.addEventListener('click', () => openModal(i.id));
+    box.appendChild(row);
+  }
+  updateRows(true);
+}
+function updateRows(all){
+  document.querySelectorAll('#list .row').forEach(row => {
+    const d = D[row.dataset.id]; if(!d || (!all && !dirty.has(d.id))) return;
+    if(d.price == null) return;
+    const ch = chgOf(d), k = ch ? cls(ch.c) : 'muted', dc = decOf(d);
+    const pr = row.querySelector('.pr'); pr.textContent = fmtPrice(d); flash(pr, d.flash);
+    const c1 = row.querySelector('.ch'), c2 = row.querySelector('.cp');
+    c1.textContent = ch ? sign(ch.c) + nf(dc).format(Math.abs(ch.c)) : '–'; c1.className = 'ch num ' + k;
+    c2.textContent = ch ? sign(ch.p) + nf(2).format(Math.abs(ch.p)) + '%' : '–'; c2.className = 'cp num ' + k;
+    row.querySelector('.tm').innerHTML = hms(d.ts) + '<br>' + (d.src === 'live' ? '<span class="badge live" style="margin:0">LIVE</span>' : d.src === 'daily' ? '<span class="badge dly" style="margin:0">HARIAN</span>' : '');
+    drawSpark(row.querySelector('canvas'), seriesFor(d), COLOR[k]);
+  });
+}
+
+/* ---------- Jam & pasar ---------- */
+const MARKETS = [
+  {city:'Jakarta', tz:'Asia/Jakarta', ex:'BEI (IDX)', sessions:[[9,0,12,0],[13,30,15,50]], fri:[[9,0,11,30],[14,0,15,50]]},
+  {city:'Tokyo', tz:'Asia/Tokyo', ex:'TSE', sessions:[[9,0,11,30],[12,30,15,30]]},
+  {city:'London', tz:'Europe/London', ex:'LSE', sessions:[[8,0,16,30]]},
+  {city:'New York', tz:'America/New_York', ex:'NYSE', sessions:[[9,30,16,0]]},
+];
+function zoneParts(tz, now){
+  const f = new Intl.DateTimeFormat('en-US', {timeZone:tz, weekday:'short', hour:'numeric', minute:'numeric', second:'numeric', hour12:false});
+  const o = {}; for(const p of f.formatToParts(now)) o[p.type] = p.value;
+  let h = +o.hour; if(h === 24) h = 0;
+  return {dow:{Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[o.weekday], h, m:+o.minute, s:+o.second};
+}
+function marketOpen(m, now){
+  const z = zoneParts(m.tz, now); if(z.dow === 0 || z.dow === 6) return false;
+  const mins = z.h * 60 + z.m, ses = (m.fri && z.dow === 5) ? m.fri : m.sessions;
+  return ses.some(([a,b,c,d]) => mins >= a*60 + b && mins < c*60 + d);
+}
+function forexOpen(now){
+  const d = now.getUTCDay(), h = now.getUTCHours();
+  if(d === 6) return false; if(d === 0) return h >= 22; if(d === 5) return h < 22; return true;
+}
+function buildClocks(){
+  const box = $('#clocks'); box.innerHTML = '';
+  const rows = [['Forex','24 jam · Sen–Jum','fx'], ['Kripto','24/7','cr'], ...MARKETS.map(m => [m.city, m.ex, m.tz])];
+  for(const [n, s, key] of rows){
+    const el = document.createElement('div'); el.className = 'clk'; el.dataset.k = key;
+    el.innerHTML = '<div><b></b><small></small></div><div class="t num">–</div>';
+    el.querySelector('b').textContent = n; el.querySelector('small').textContent = s;
+    box.appendChild(el);
+  }
+}
+function tick(){
+  const now = new Date();
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const ab = {'Asia/Jakarta':'WIB','Asia/Pontianak':'WIB','Asia/Makassar':'WITA','Asia/Jayapura':'WIT'}[tz] || (new Intl.DateTimeFormat('id-ID', {timeZoneName:'short'}).formatToParts(now).find(p => p.type === 'timeZoneName') || {}).value || '';
+  $('#clkT').textContent = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds()) + ' ' + ab;
+  $('#clkD').textContent = new Intl.DateTimeFormat('id-ID', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).format(now);
+  document.querySelectorAll('#clocks .clk').forEach(el => {
+    const k = el.dataset.k, t = el.querySelector('.t');
+    let open, time;
+    if(k === 'fx'){ open = forexOpen(now); time = pad(now.getUTCHours()) + ':' + pad(now.getUTCMinutes()) + ' UTC'; }
+    else if(k === 'cr'){ open = true; time = 'Buka'; }
+    else { const m = MARKETS.find(x => x.tz === k), z = zoneParts(k, now); open = marketOpen(m, now); time = pad(z.h) + ':' + pad(z.m) + ':' + pad(z.s); }
+    t.innerHTML = time + ' <span class="mk ' + (open ? 'o' : 'c') + '">' + (open ? 'BUKA' : 'TUTUP') + '</span>';
+  });
+  updateStatus();
+  if(!$('#modal').hidden) refreshModal();
+}
+function updateStatus(){
+  const any = Object.values(D).some(d => d.price != null), age = Date.now() - ST.lastMsg;
+  const pill = $('#status'), tx = $('#statusTx');
+  if(ST.lastMsg && age < 20000){ pill.className = 'pill live'; tx.textContent = 'LIVE'; }
+  else if(any){ pill.className = 'pill slow'; tx.textContent = 'Tertunda'; }
+  else { pill.className = 'pill off'; tx.textContent = navigator.onLine === false ? 'Offline' : 'Menghubungkan…'; }
+  const lab = {ok:'✔ tersambung', rest:'✔ REST (cadangan)', err:'✖ gagal', off:'— tidak diisi', '':'… menunggu'};
+  const items = [['Binance', ST.bn], ['CoinGecko', ST.cg], ['Kurs harian', ST.fx], ['Twelve Data', ST.td]];
+  $('#srcs').innerHTML = items.map(([n, s]) => '<span>' + n + ': ' + (lab[s] || s) + '</span>').join('');
+}
+
+/* ---------- Konverter ---------- */
+const CV = ['USD','IDR','EUR','GBP','SGD','MYR','JPY','AUD','CNY','SAR','BTC','XAU'];
+function cvUnit(c){
+  if(c === 'BTC') return D.BTCUSD.price ? 1 / D.BTCUSD.price : null;
+  if(c === 'XAU') return D.XAUUSD.price ? 1 / D.XAUUSD.price : null;
+  return unit(c);
+}
+function buildConv(){
+  for(const id of ['#cvFrom','#cvTo']){
+    const s = $(id); s.innerHTML = '';
+    for(const c of CV){ const o = document.createElement('option'); o.value = c; o.textContent = c; s.appendChild(o); }
+  }
+  $('#cvFrom').value = 'USD'; $('#cvTo').value = 'IDR';
+  const go = () => {
+    const a = parseFloat(String($('#cvAmt').value).replace(/\./g,'').replace(',','.')), u1 = cvUnit($('#cvFrom').value), u2 = cvUnit($('#cvTo').value);
+    const res = $('#cvRes');
+    if(!isFinite(a) || !u1 || !u2){ res.textContent = '–'; return; }
+    const v = a * u2 / u1;
+    res.textContent = nf(v >= 100 ? 2 : v >= 1 ? 4 : 8).format(v);
+  };
+  for(const id of ['#cvAmt','#cvFrom','#cvTo']) $(id).addEventListener('input', go);
+  $('#cvSwap').addEventListener('click', () => { const f = $('#cvFrom').value; $('#cvFrom').value = $('#cvTo').value; $('#cvTo').value = f; go(); });
+  setInterval(go, 1000); go();
+}
+
+/* ---------- Modal detail + grafik ---------- */
+let mId = null, mRange = null, hoverI = -1;
+const RANGE_LABEL = {sess:'Sesi ini', '24j':'24 jam', '30h':'30 hari'};
+function openModal(id){
+  mId = id; const d = D[id];
+  const avail = ['24j','30h','sess'].filter(k => d.series[k] && d.series[k].length > 1);
+  mRange = avail[0] || 'sess';
+  $('#modal').hidden = false; $('#mN').textContent = d.name; $('#mS').textContent = d.sub;
+  refreshModal(true);
+}
+function closeModal(){ $('#modal').hidden = true; mId = null; }
+function refreshModal(full){
+  if(!mId) return; const d = D[mId];
+  const ch = chgOf(d), k = ch ? cls(ch.c) : 'muted', dc = decOf(d);
+  $('#mP').textContent = d.price != null ? fmtPrice(d) : '–';
+  $('#mC').innerHTML = ch ? '<span class="' + k + '">' + (ch.c > 0 ? '▲' : ch.c < 0 ? '▼' : '■') + ' ' + sign(ch.c) + nf(dc).format(Math.abs(ch.c)) + ' (' + sign(ch.p) + nf(2).format(Math.abs(ch.p)) + '%)</span>' : '<span class="muted">–</span>';
+  const src = d.src === 'live' ? (d.type === 'fx' ? 'Live ≈ (USDT / Twelve Data)' : 'Binance · real-time') : d.src === 'daily' ? 'Referensi harian (ECB / er-api)' : d.src === 'cache' ? 'Data tersimpan' : '–';
+  const f = v => v != null ? nf(dc).format(v) : '–';
+  $('#mStats').innerHTML = [['Kemarin / 24j lalu', f(d.prev)], ['Tertinggi', f(d.high)], ['Terendah', f(d.low)], ['Sumber', src], ['Update', d.ts ? hms(d.ts) : '–']]
+    .map(([a,b]) => '<div><small>' + a + '</small><b></b></div>').join('');
+  $('#mStats').querySelectorAll('b').forEach((el, i) => { el.textContent = [f(d.prev), f(d.high), f(d.low), src, d.ts ? hms(d.ts) : '–'][i]; });
+  if(full){
+    const avail = ['24j','30h','sess'].filter(x => d.series[x] && d.series[x].length > 1);
+    const r = $('#mR'); r.innerHTML = '';
+    for(const x of avail){ const b = document.createElement('button'); b.type = 'button'; b.textContent = RANGE_LABEL[x]; if(x === mRange) b.className = 'on'; b.addEventListener('click', () => { mRange = x; refreshModal(true); }); r.appendChild(b); }
+  }
+  drawBig(d, k);
+}
+function drawBig(d, k){
+  const cv = $('#bigc'), w = cv.clientWidth, h = cv.clientHeight; if(!w) return;
+  const dpr = window.devicePixelRatio || 1; cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+  const c = cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,w,h);
+  const pts = (d.series[mRange] || []).slice(); if(pts.length < 2){ c.fillStyle = '#8a95b0'; c.font = '13px system-ui'; c.fillText('Data grafik belum tersedia', 12, 24); return; }
+  if(d.price != null) pts[pts.length - 1] = {t:pts[pts.length - 1].t, p:d.price};
+  let lo = Math.min(...pts.map(x => x.p)), hi = Math.max(...pts.map(x => x.p)); const pd = (hi - lo) * 0.08 || hi * 0.001; lo -= pd; hi += pd;
+  const L = 6, Rr = 64, T = 10, B = 22, pw = w - L - Rr, ph = h - T - B;
+  const X = i => L + i / (pts.length - 1) * pw, Y = v => T + (hi - v) / (hi - lo) * ph, dc = decOf(d), col = COLOR[k];
+  c.strokeStyle = 'rgba(20,30,60,.08)'; c.fillStyle = '#667290'; c.font = '11px system-ui'; c.lineWidth = 1;
+  for(let i = 0; i <= 4; i++){ const v = lo + (hi - lo) * i / 4, y = Y(v); c.beginPath(); c.moveTo(L, y); c.lineTo(L + pw, y); c.stroke(); c.fillText(nf(dc).format(v), L + pw + 6, y + 4); }
+  const fmtT = t => mRange === '30h' ? new Date(t).toLocaleDateString('id-ID', {day:'numeric', month:'short'}) : hms(t).slice(0,5);
+  for(let i = 0; i <= 3; i++){ const idx = Math.round((pts.length - 1) * i / 3); c.fillText(fmtT(pts[idx].t), Math.min(X(idx), L + pw - 30), h - 6); }
+  c.beginPath(); pts.forEach((x,i) => i ? c.lineTo(X(i), Y(x.p)) : c.moveTo(X(i), Y(x.p))); c.strokeStyle = col; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
+  c.lineTo(X(pts.length - 1), T + ph); c.lineTo(X(0), T + ph); c.closePath(); const g = c.createLinearGradient(0, T, 0, T + ph); g.addColorStop(0, col + '33'); g.addColorStop(1, col + '00'); c.fillStyle = g; c.fill();
+  const last = pts[pts.length - 1]; c.fillStyle = col; c.fillRect(L + pw + 2, Y(last.p) - 9, Rr - 4, 18); c.fillStyle = '#fff'; c.font = 'bold 11px system-ui'; c.fillText(nf(dc).format(last.p), L + pw + 5, Y(last.p) + 4);
+  if(hoverI >= 0 && hoverI < pts.length){
+    const x = X(hoverI), y = Y(pts[hoverI].p);
+    c.strokeStyle = 'rgba(20,30,60,.35)'; c.setLineDash([3,3]); c.beginPath(); c.moveTo(x, T); c.lineTo(x, T + ph); c.stroke(); c.setLineDash([]);
+    c.fillStyle = col; c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill();
+    const txt = nf(dc).format(pts[hoverI].p) + ' · ' + fmtT(pts[hoverI].t); c.font = 'bold 12px system-ui'; const tw = c.measureText(txt).width + 14;
+    c.fillStyle = '#1a2233'; c.fillRect(Math.min(Math.max(x - tw/2, L), L + pw - tw), T + 2, tw, 22); c.fillStyle = '#fff'; c.fillText(txt, Math.min(Math.max(x - tw/2, L), L + pw - tw) + 7, T + 17);
+  }
+}
+$('#bigc').addEventListener('pointermove', e => {
+  if(!mId) return; const d = D[mId], pts = d.series[mRange] || []; if(pts.length < 2) return;
+  const r = e.currentTarget.getBoundingClientRect(), pw = r.width - 70;
+  hoverI = Math.max(0, Math.min(pts.length - 1, Math.round((e.clientX - r.left - 6) / pw * (pts.length - 1)))); refreshModal();
+});
+$('#bigc').addEventListener('pointerleave', () => { hoverI = -1; refreshModal(); });
+$('#mX').addEventListener('click', closeModal);
+$('#modal').addEventListener('click', e => { if(e.target.id === 'modal') closeModal(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+$('#q').addEventListener('input', e => { query = e.target.value; buildList(); });
+
+/* ---------- Mulai ---------- */
+buildHero(); buildTabs(); buildList(); buildClocks(); buildConv();
+restoreCache(); updateHero(); updateRows(true);
+connectBn(); setInterval(pollBnRest, 5000); backfillKlines();
+fetchRates(); setInterval(fetchRates, 10*60*1000);
+fetchCG(); setInterval(fetchCG, 20000);
+fetchTD(); setInterval(fetchTD, 60000);
+setInterval(tick, 1000); tick();
+(function loop(){
+  if(dirty.size){ updateRows(false); updateHero(); for(const d of Object.values(D)) d.flash = ''; dirty.clear(); }
+  requestAnimationFrame(loop);
+})();
+window.addEventListener('resize', () => { updateRows(true); updateHero(); });
+
+</script>
+</body>
+</html>
